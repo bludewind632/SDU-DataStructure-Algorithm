@@ -1,4 +1,5 @@
 // Prim算法实现最小生成树
+// RE且WA版本
 #include <iostream>
 #include "my_minHeap.h"
 using namespace std;

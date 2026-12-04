@@ -19,7 +19,7 @@ private:
         }
         delete[] tmp;
     }
-    Comp cmp;
+    Comp comp;
 public:
     minHeap(int capacity = 50) : heapCapacity(capacity), heapSize(0) {
         heap = new T[heapCapacity];
@@ -43,13 +43,12 @@ template <typename T, typename Comp>
 void minHeap<T, Comp>::push_heap(T val) {
     if (heapSize == heapCapacity - 1) resize();
     int cur_idx = ++heapSize;
-    while (cur_idx != 1 && cmp(heap[cur_idx / 2], val)) {
+    while (cur_idx != 1 && comp(heap[cur_idx / 2], val)) {
         heap[cur_idx] = heap[cur_idx / 2];
         cur_idx /= 2;
     }
     heap[cur_idx] = val;
 }
-
 template <typename T, typename Comp>
 void minHeap<T, Comp>::pop_heap() {
     if (heapSize == 0) {
@@ -58,10 +57,10 @@ void minHeap<T, Comp>::pop_heap() {
     T val = move(heap[heapSize--]);
     int cur_idx = 1, child_idx = 2;
     while (child_idx <= heapSize) {
-        if (child_idx < heapSize && cmp(heap[child_idx], heap[child_idx + 1])) {
+        if (child_idx < heapSize && comp(heap[child_idx], heap[child_idx + 1])) {
             child_idx++;
         }
-        if (!cmp(val, heap[child_idx])) {
+        if (!comp(val, heap[child_idx])) {
             break;
         }
         heap[cur_idx] = heap[child_idx];
@@ -80,21 +79,18 @@ struct Edge
 struct EdgeComp
 {
     bool operator() (const Edge& a, const Edge& b) const {
-        return a.w > b.w;
+        return a.w > b.w; // return true表示优先级: b > a
     }
 };
-
 struct EdgeNode {
     Edge edge;
     EdgeNode* next;
     EdgeNode(Edge _edge, EdgeNode* _next = nullptr) : edge(_edge), next(_next) {}
 };
 
-
-
-long long mstPrim(int n, int e, EdgeNode** list) {
-    bool* vis = new bool[n] {};
-    fill(vis, vis + n, false);
+long long mstPrim(int n, EdgeNode** list) {
+    bool* vis = new bool[n + 1] {};
+    fill(vis, vis + n + 1, false);
     minHeap<Edge, EdgeComp> hp;
     int start = 1;
     vis[start] = true;
@@ -103,7 +99,7 @@ long long mstPrim(int n, int e, EdgeNode** list) {
         hp.push_heap(cur->edge);
         cur = cur->next;
     }
-    int remain_cnt = n - 2;
+    int remain_cnt = n - 1;
     long long res = 0;
     while (remain_cnt > 0) {
         Edge edge = move(hp.top());
@@ -114,6 +110,9 @@ long long mstPrim(int n, int e, EdgeNode** list) {
         res += edge.w;
         EdgeNode* cur = list[edge.to];
         while (cur) {
+            // 有一个问题
+            // 有的边会重复入堆
+            // 但是并不影响结果的正确性
             hp.push_heap(cur->edge);
             cur = cur->next;
         }
@@ -129,8 +128,7 @@ int main() {
     int n = 0, e = 0;
     cin >> n >> e; // n个顶点(1, 2, ..., n), e条边
     int u = 0, v = 0, w = 0;
-    n = n + 1;
-    EdgeNode** list = new EdgeNode*[n]();
+    EdgeNode** list = new EdgeNode*[n + 1]();
     for (int i = 0; i < e; i++) {
         cin >> u >> v >> w;
         // Edge edge1(v, w);
@@ -151,11 +149,12 @@ int main() {
         // }
         // if (!pre) list[v] = new EdgeNode(edge2);
         // else pre->next = new EdgeNode(edge2);
+        // 尾插太慢了, 改成头插
         list[u] = new EdgeNode(Edge(v, w), list[u]);
         list[v] = new EdgeNode(Edge(u, w), list[v]);
     }
 
-    long long ans = mstPrim(n, e, list);
+    long long ans = mstPrim(n, list);
     cout << ans << "\n";
     return 0;
 }

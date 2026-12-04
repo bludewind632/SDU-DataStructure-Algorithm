@@ -19,7 +19,7 @@ private:
         }
         delete[] tmp;
     }
-    Comp cmp;
+    Comp comp;
 public:
     minHeap(int capacity = 50) : heapCapacity(capacity), heapSize(0) {
         heap = new T[heapCapacity];
@@ -43,7 +43,7 @@ template <typename T, typename Comp>
 void minHeap<T, Comp>::push_heap(T val) {
     if (heapSize == heapCapacity - 1) resize();
     int cur_idx = ++heapSize;
-    while (cur_idx != 1 && cmp(heap[cur_idx / 2], val)) {
+    while (cur_idx != 1 && comp(heap[cur_idx / 2], val)) {
         heap[cur_idx] = heap[cur_idx / 2];
         cur_idx /= 2;
     }
@@ -58,10 +58,10 @@ void minHeap<T, Comp>::pop_heap() {
     T val = move(heap[heapSize--]);
     int cur_idx = 1, child_idx = 2;
     while (child_idx <= heapSize) {
-        if (child_idx < heapSize && cmp(heap[child_idx], heap[child_idx + 1])) {
+        if (child_idx < heapSize && comp(heap[child_idx], heap[child_idx + 1])) {
             child_idx++;
         }
-        if (!cmp(val, heap[child_idx])) {
+        if (!comp(val, heap[child_idx])) {
             break;
         }
         heap[cur_idx] = heap[child_idx];
