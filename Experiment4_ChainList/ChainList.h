@@ -1,7 +1,6 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
-
 using namespace std;
 
 // 链表节点
@@ -10,7 +9,7 @@ struct ListNode
     int val;
     ListNode* next;
     ListNode() = default;
-    ListNode(int v, ListNode* nxt = nullptr) : val(v), next(nxt) {}
+    ListNode(int v = 0, ListNode* nxt = nullptr) : val(v), next(nxt) {}
 };
 
 
@@ -66,12 +65,12 @@ ListNode* sortList(ListNode* head) {
 class ChainList
 {
 private:
-    ListNode* head;
-    int listSize;
+    ListNode* head = nullptr; // 链表头节点
+    int listSize = 0;
 public:
-    ChainList() : head(nullptr), listSize(0) {}
     ChainList(ListNode* _head, int _listSize) : head(_head), listSize(_listSize) {}
     
+    // 数组转链表
     ChainList(int *arr, int n) : head(nullptr), listSize(n) {
         if (n < 0) {
             throw invalid_argument("the listSize must >= 0!");
@@ -79,12 +78,6 @@ public:
         if (n == 0){
             return;
         }
-        // insert插入太慢, O(n)
-        // for (int i = 0; i < n; i++) {
-        //     insert(i, arr[i]);
-        // }
-
-        //
         head = new ListNode(arr[0]);
         ListNode* cur = head;
         for (int i = 1; i < n; i++) {
@@ -92,24 +85,13 @@ public:
             cur = cur->next;
         }
     }
-    // 深拷贝
+    // O(arrSize)
+
+    // 复制构造采用深拷贝
     ChainList(const ChainList& other) : head(nullptr), listSize(other.listSize) {
         if (other.head == nullptr) {
             return;
         }
-        // ListNode* cur = other.head;
-        // int idx = 0;
-        // while (cur) {
-        //     insert(idx, cur->val);
-        //     idx++;
-        //     cur = cur->next;
-        // }
-        
-        // ListNode* cur = other.head;
-        // for (int i = 0; cur; i++, cur = cur->next) {
-        //     insert(i, cur->val);
-        // }
-        
         ListNode* copied = other.head;
         head = new ListNode(copied->val);
         ListNode* cur = head;
@@ -120,6 +102,7 @@ public:
             cur = cur->next;
         }
     }
+    // O(listSize)
 
     ~ChainList() {
         clear();
@@ -142,33 +125,36 @@ public:
     iterator end();
 };
 
-// 成员类iterator
+// 链表迭代器（基础款）
 class ChainList::iterator
 {
 private:
     ListNode* node;
+    // 添加安全性检查来避免空指针解引用
+    void check() const {
+        if (node == nullptr) {
+            throw out_of_range("链表迭代器已到末尾！");
+        }
+    }
 public:
     iterator(ListNode* node) : node(node) {}
 
-    int& operator*() { return node->val; }
-    ListNode* operator->() { return node; }
+    int& operator*() { check(); return node->val; }
+    ListNode* operator->() { check(); return node; }
     // it->val这个部分被解析成了(it.operator->())->val
     // int* operator->() { return &node->val; } This is wrong!
 
     iterator& operator++() {
+        check();
         node = node->next;
         return *this;
     }
     iterator operator++(int) {
         auto old = *this;
-        node = node->next;
+        ++(*this);
         return old;
     }
-    // ++要添加安全性检查来避免空指针解引用
-
-    // friend int operator-(const iterator& a, const iterator& b);
-    // friend iterator operator+(iterator a, int dist);
-
+    
     bool operator==(const iterator& other) const {
         return node == other.node;
     }
@@ -184,34 +170,9 @@ ChainList::iterator ChainList::end() {
     return nullptr;
 }
 
-// int operator-(const ChainList::iterator& a, const ChainList::iterator& b) {
-//     if (a == b) return 0;
-//     int dist = 0;
-//     auto it = b;
-//     while (it != a && it != ChainList::iterator(nullptr)) {
-//         it++;
-//         dist++;
-//     }
-//     if (dist == 0) {
-//         throw invalid_argument("Not valid!");
-//     }
-//     return dist;
-// }
-
-// ChainList::iterator operator+(ChainList::iterator a, int dist) {
-//     if (dist == 0) {
-//         return a;
-//     }
-//     for (int i = 0; i < dist; i++) {
-//         a.node = a.node->next;
-//     }
-//     return a;
-// }
-
 
 // 1.插入
 void ChainList::insert(int idx, int val) {
-    // 范围判断
     if (idx < 0 || idx > listSize) {
         ostringstream os;
         os << "The idx must be >= 0 && <= " << listSize << endl;
@@ -237,15 +198,10 @@ void ChainList::insert(int idx, int val) {
 
 // 2.删除
 bool ChainList::erase(int val) {
-    // 这个检查链表是否为空的逻辑其实没必要
-    if (listSize == 0) {
-        return false;
-    }
     // 头节点单独判断
-    if (head->val == val) {
+    if (head && head->val == val) {
         ListNode* old = head;
         head = head->next;
-        // 记得删除旧节点
         delete old;
         listSize--;
         return true;
@@ -257,7 +213,6 @@ bool ChainList::erase(int val) {
         pre = cur;
         cur = cur->next;
     }
-    
     if (!cur) {
         return false;
     }
@@ -283,7 +238,7 @@ void ChainList::reverse() {
     head = pre;
 }
 
-// 4.查找
+// 4.查找（返回元素索引）
 int ChainList::find(int val) {
     ListNode* cur = head;
     int idx = 0;
@@ -295,7 +250,7 @@ int ChainList::find(int val) {
     return idx;
 }
 
-// 5.输出
+// 5.输出（异或求和）
 int ChainList::output() {
     ChainList::iterator it(head);
     int ans = 0;
