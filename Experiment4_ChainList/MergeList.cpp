@@ -17,11 +17,6 @@ ChainList MergeList(ChainList& chain1, ChainList& chain2) {
         cur = cur->next;
     }
 
-    // if (it1 == chain1.end()) {
-    //     cur->next = new ListNode(*it2, it2->next);
-    // } else {
-    //     cur->next = new ListNode(*it1, it1->next);
-    // }
     while (it1 != chain1.end()) {
         cur->next = new ListNode(*it1);
         cur = cur->next;
