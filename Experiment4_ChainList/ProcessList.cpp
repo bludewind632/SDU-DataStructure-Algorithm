@@ -2,7 +2,7 @@
 
 
 void process(int N, int Q) {
-    ChainList arr;
+    ChainList<int> arr;
     for (int i = 0; i < N; i++) {
         int v;
         cin >> v;

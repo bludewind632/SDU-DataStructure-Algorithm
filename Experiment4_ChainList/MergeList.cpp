@@ -1,39 +1,41 @@
 #include "ChainList.h"
 
-ChainList MergeList(ChainList& chain1, ChainList& chain2) {
+template <typename T>
+ChainList<T> MergeList(ChainList<T>& chain1, ChainList<T>& chain2) {
     auto it1 = chain1.begin();
     auto it2 = chain2.begin();
     int n = chain1.size() + chain2.size();
-    ListNode* dummy = new ListNode(0);
-    ListNode* cur = dummy;
+    ListNode<T>* dummy = new ListNode<T>(0);
+    ListNode<T>* cur = dummy;
     while (it1 != chain1.end() && it2 != chain2.end()) {
         if (*it1 < *it2) {
-            cur->next = new ListNode(*it1);
+            cur->next = new ListNode<T>(*it1);
             it1++;
         } else{
-            cur->next = new ListNode(*it2);
+            cur->next = new ListNode<T>(*it2);
             it2++;
         }
         cur = cur->next;
     }
 
     while (it1 != chain1.end()) {
-        cur->next = new ListNode(*it1);
+        cur->next = new ListNode<T>(*it1);
         cur = cur->next;
         it1++;
     }
     while (it2 != chain1.end()) {
-        cur->next = new ListNode(*it2);
+        cur->next = new ListNode<T>(*it2);
         cur = cur->next;
         it2++;
     }
 
-    ChainList newChain(dummy->next, n);
+    ChainList<T> newChain(dummy->next, n);
     delete dummy;
     return newChain;
 }
 
-int XORChain(ChainList& chain) {
+template <typename T>
+int XORChain(ChainList<T>& chain) {
     auto it = chain.begin();
     int idx = 0, sum = 0;
     while (it != chain.end()) {
@@ -54,11 +56,11 @@ int main() {
     for (int i = 0; i < M; i++) {
         cin >> arr2[i];
     }
-    ChainList chain1(arr1, N);
-    ChainList chain2(arr2, M);
+    ChainList<int> chain1(arr1, N);
+    ChainList<int> chain2(arr2, M);
     chain1.sort();
     chain2.sort();
-    ChainList newChain = MergeList(chain1, chain2);
+    ChainList<int> newChain = MergeList(chain1, chain2);
     int ans[3] {};
     ans[0] = XORChain(chain1);
     ans[1] = XORChain(chain2);
@@ -72,10 +74,10 @@ int main() {
 }
 
 
-// ChainList MergeList(ChainList& chain1, ChainList& chain2) {
+// ChainList<T> MergeList(ChainList<T>& chain1, ChainList<T>& chain2) {
 //     auto it1 = chain1.begin();
 //     auto it2 = chain2.begin();
-//     ChainList newChain;
+//     ChainList<T> newChain;
 //     int idx = 0;
 //     while (it1 != chain1.end() && it2 != chain2.end()) {
 //         if (*it1 < *it2) {
